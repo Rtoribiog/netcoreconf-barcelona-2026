@@ -1,0 +1,1 @@
+# netcoreconf-barcelona-2026
