@@ -1,0 +1,18 @@
+{
+    "Logging": {
+        "LogLevel": {
+          "Default": "Debug",
+          "System": "Warning",
+          "Microsoft": "Warning"
+        }
+    },
+    "ApplicationInsights": {
+      "ConnectionString": ""
+    },
+    "OpenAi": {
+      "ApiEndpoint": "https://xxxxxxxxxx.openai.azure.com/",
+      "ApiKey": "",
+      "ChatModelName": "",
+      "EmbeddingsModelName": ""
+    }
+}
