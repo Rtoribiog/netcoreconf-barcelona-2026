@@ -5,13 +5,15 @@ using Microsoft.Extensions.Logging;
 using Azure.Core.Diagnostics;
 using System.Diagnostics.Tracing;
 using OpenTelemetry.Resources;
+using OpenTelemetry.Logs;
 using OpenTelemetry.Trace;
 using System.Diagnostics;
 using Monitoring.Options;
 using Monitoring.Demos;
 using Monitoring;
+using Microsoft.ApplicationInsights;
 
-var azureSdkListener = AzureEventSourceListener.CreateConsoleLogger(EventLevel.Informational);
+using var azureSdkListener = AzureEventSourceListener.CreateConsoleLogger(EventLevel.Informational);
 
 
 using var host = Host.CreateDefaultBuilder(args)
@@ -35,10 +37,15 @@ using var host = Host.CreateDefaultBuilder(args)
         services.AddApplicationInsightsTelemetryWorkerService(options =>
         {
             options.ConnectionString = configuration["ApplicationInsights:ConnectionString"];
+            options.SamplingRatio = 1.0f;
+            // The pinned exporter's log filter does not recognize .NET 10's additional RandomTraceId flag.
+            options.EnableTraceBasedLogsSampler = false;
         });
         services.AddLogging(logging =>
         {
             logging.AddConsole();
+            logging.AddFilter<OpenTelemetryLoggerProvider>("Microsoft.ApplicationInsights.TelemetryClient", LogLevel.Information);
+            logging.AddFilter<OpenTelemetryLoggerProvider>("Monitoring", LogLevel.Information);
         });
 
         services.AddOpenTelemetry()
@@ -76,6 +83,17 @@ try
 }
 finally
 {
-    await host.StopAsync();
-    azureSdkListener.Dispose();
+    try
+    {
+        using var flushTimeout = new CancellationTokenSource(TimeSpan.FromSeconds(30));
+        var telemetry = host.Services.GetRequiredService<TelemetryClient>();
+        if (!await telemetry.FlushAsync(flushTimeout.Token))
+        {
+            throw new InvalidOperationException("Application Insights telemetry could not be flushed before shutdown.");
+        }
+    }
+    finally
+    {
+        await host.StopAsync();
+    }
 }

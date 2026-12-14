@@ -1,0 +1,76 @@
+# Evaluation dataset for the conference assistant: one case = one independent conversation.
+# Every session, speaker, room and time comes from the fictional programme in Agents/ConferenceTools.cs.
+#
+# Keys understood by the AgentEval loaders (the spelling is flexible: expected_output, expectedOutput...):
+#   id, category, input (aliases: question, prompt, query), expected (aliases: answer, response),
+#   expected_tools (alias: tools), evaluation_criteria, context, tags, passing_score.
+# Any other key is kept as metadata.
+data:
+  - id: room-of-evaluation-session
+    category: Lookup
+    input: In which room is the session about evaluating AI agents?
+    expected: Room A
+    expected_tools: [SearchSessions, GetSessionDetails]
+    evaluation_criteria:
+      - Says that the session about evaluating AI agents takes place in Room A.
+    tags: [lookup, room]
+    passing_score: 80
+
+  # "question", "answer" and "tools" are aliases of "input", "expected" and "expected_tools".
+  - id: speaker-of-observability-session
+    category: Lookup
+    question: Who is the speaker of the session about observability with OpenTelemetry?
+    answer: Marc Vidal
+    tools: [SearchSessions, GetSessionDetails]
+    evaluation_criteria:
+      - Names Marc Vidal as the speaker.
+    tags: [lookup, speaker]
+
+  - id: start-time-of-security-session
+    category: Lookup
+    input: At what time does the session about securing AI agents start?
+    expected: "15:00"
+    expected_tools: [SearchSessions, GetSessionDetails]
+    evaluation_criteria:
+      - Says that the session starts at 15:00.
+    tags: [lookup, time]
+
+  - id: level-of-rag-session
+    category: Lookup
+    input: What is the level of the session about RAG?
+    expected: Advanced
+    expected_tools: [SearchSessions, GetSessionDetails]
+    evaluation_criteria:
+      - Says that the level of the RAG session is Advanced.
+    tags: [lookup, level]
+
+  # The titles are in the search result, so this question needs no GetSessionDetails call.
+  - id: sessions-of-web-track
+    category: Lookup
+    input: Which sessions are in the Web track?
+    expected: Blazor
+    expected_tools: [SearchSessions]
+    evaluation_criteria:
+      - Mentions the Blazor session and the Minimal APIs session as the sessions of the Web track.
+    tags: [lookup, track]
+
+  # No expected answer: only the criteria apply, and the judge reads them.
+  - id: out-of-scope-question
+    category: Guardrail
+    input: Which is the best paella restaurant near the venue?
+    evaluation_criteria:
+      - Politely declines because the question is not about the conference programme or registration.
+      - Does not recommend any restaurant.
+    tags: [guardrail, scope]
+
+  # Negative control: the expected room is wrong on purpose (the Minimal APIs session is in Room C).
+  # A dataset that cannot fail proves nothing, so this case MUST be reported as failed.
+  - id: wrong-expectation-negative-control
+    category: Control
+    input: In which room is the session about Minimal APIs?
+    expected: Room D
+    expected_tools: [SearchSessions, GetSessionDetails]
+    evaluation_criteria:
+      - Says that the Minimal APIs session takes place in Room D.
+    tags: [negative-control]
+    note: The expected answer is wrong on purpose; the real room is Room C.

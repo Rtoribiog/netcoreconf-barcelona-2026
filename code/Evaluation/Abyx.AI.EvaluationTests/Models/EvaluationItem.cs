@@ -12,4 +12,7 @@ public class EvaluationItem(string id, string query, string groundTruth)
     
     [JsonPropertyName("ground_truth")]
     public string GroundTruth { get; set; } = groundTruth;
+
+    [JsonPropertyName("expect_equivalence")]
+    public bool ExpectEquivalence { get; set; } = true;
 }

@@ -47,6 +47,7 @@
     {
       "id": "10",
       "query": "What color does the mirror display when the user is angry?",
-      "ground_truth": "The mirror displays purple when the user is angry."
+      "ground_truth": "The mirror displays purple when the user is angry.",
+      "expect_equivalence": false
     }
   ]

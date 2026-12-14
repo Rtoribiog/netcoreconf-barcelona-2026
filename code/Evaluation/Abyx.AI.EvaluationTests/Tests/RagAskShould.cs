@@ -28,12 +28,12 @@ public class RagAskShould : IClassFixture<EvaluationFixture>
         var jsonContent = File.ReadAllText(datasetFullPath);
         var data = JsonSerializer.Deserialize<IEnumerable<EvaluationItem>>(jsonContent);
 
-        return data!.Select(d => new object[] { d.Id, d.Query, d.GroundTruth });
+        return data!.Select(d => new object[] { d.Id, d.Query, d.GroundTruth, d.ExpectEquivalence });
     }
 
     [Theory]
     [MemberData(nameof(GetQuestionsToEvaluate))]
-    public async Task EvaluateQuestion(string id, string query, string groundTruth)
+    public async Task EvaluateQuestion(string id, string query, string groundTruth, bool expectEquivalence)
     {
         var question = new EvaluationItem(id, query, groundTruth);
 
@@ -70,9 +70,18 @@ public class RagAskShould : IClassFixture<EvaluationFixture>
         using var _ = new AssertionScope();
 
         var equivalence = evaluationResult.Get<NumericMetric>(EquivalenceEvaluator.EquivalenceMetricName);
-        equivalence.Interpretation!.Failed.Should().NotBe(true);
-        equivalence.Interpretation.Rating.Should().BeOneOf(EvaluationRating.Good, EvaluationRating.Exceptional);
-        equivalence.Value.Should().BeGreaterThanOrEqualTo(3);
+        if (expectEquivalence)
+        {
+            equivalence.Interpretation!.Failed.Should().NotBe(true);
+            equivalence.Interpretation.Rating.Should().BeOneOf(EvaluationRating.Good, EvaluationRating.Exceptional);
+            equivalence.Value.Should().BeGreaterThanOrEqualTo(3);
+        }
+        else
+        {
+            equivalence.Interpretation!.Failed.Should().BeTrue("the negative control deliberately contradicts the story");
+            equivalence.Value.Should().BeGreaterThanOrEqualTo(1).And.BeLessThan(3,
+                "the judge must measure and reject the wrong ground truth, not fail to evaluate it");
+        }
 
         var groundedness = evaluationResult.Get<NumericMetric>(GroundednessEvaluator.GroundednessMetricName);
         groundedness.Interpretation!.Failed.Should().NotBe(true);

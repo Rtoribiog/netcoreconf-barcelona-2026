@@ -1,0 +1,23 @@
+# Build output
+bin/
+obj/
+.vs/
+*.user
+*.suo
+TestResults/
+*.log
+
+# Local configuration with secrets (copy the *.TEMPLATE / *.template.* file and fill it in)
+**/testsettings.json
+**/hostsettings.json
+**/.env
+**/.env.local
+
+# Optional local .NET SDK hive / junction used by global.json sdk.paths
+**/.dotnet
+**/.dotnet/
+
+# Generated evaluation output
+**/evaluation-reports/
+**/.agenteval/
+**/output/
